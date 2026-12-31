@@ -15,7 +15,8 @@
     412,
     423
    ],
-   "sensitivity_offset": -0.3
+   "sensitivity_offset": -0.3,
+   "threshold": -2.55
   },
   {
    "text": "Hi Robi",
@@ -28,7 +29,8 @@
     412,
     423
    ],
-   "sensitivity_offset": -0.3
+   "sensitivity_offset": -0.3,
+   "threshold": -2.55
   },
   {
    "text": "Hi Robi",
@@ -41,7 +43,8 @@
     412,
     423
    ],
-   "sensitivity_offset": -0.3
+   "sensitivity_offset": -0.3,
+   "threshold": -2.55
   },
   {
    "text": "Hi Robi",
@@ -53,7 +56,8 @@
     412,
     423
    ],
-   "sensitivity_offset": 0
+   "sensitivity_offset": 0,
+   "threshold": -2.55
   },
   {
    "text": "Hi Robi",
@@ -65,7 +69,8 @@
     412,
     423
    ],
-   "sensitivity_offset": 0
+   "sensitivity_offset": 0,
+   "threshold": -2.55
   },
   {
    "text": "Hey Jarvis",
@@ -79,7 +84,8 @@
     422,
     434
    ],
-   "sensitivity_offset": -0.4
+   "sensitivity_offset": -0.4,
+   "threshold": -2.65
   },
   {
    "text": "Hey Jarvis",
@@ -92,7 +98,8 @@
     423,
     434
    ],
-   "sensitivity_offset": -0.4
+   "sensitivity_offset": -0.4,
+   "threshold": -2.55
   },
   {
    "text": "Hey Jarvis",
@@ -106,7 +113,8 @@
     423,
     434
    ],
-   "sensitivity_offset": -0.4
+   "sensitivity_offset": -0.4,
+   "threshold": -2.65
   }
  ]
 }
