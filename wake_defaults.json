@@ -5,72 +5,99 @@
  "enable_fuzzy": true,
  "keywords": [
   {
-   "text": "Hi Robi",
+   "text": "Okay Boly",
+   "tokens": [
+    430,
+    425,
+    418,
+    412,
+    430,
+    426,
+    423
+   ],
+   "threshold": -2.55,
+   "sensitivity_offset": -0.3
+  },
+  {
+   "text": "Okay Boly",
+   "tokens": [
+    430,
+    425,
+    418,
+    412,
+    409,
+    426,
+    423
+   ],
+   "threshold": -2.55,
+   "sensitivity_offset": -0.3
+  },
+  {
+   "text": "Okay Boly",
+   "tokens": [
+    409,
+    425,
+    418,
+    412,
+    430,
+    426,
+    423
+   ],
+   "threshold": -2.55,
+   "sensitivity_offset": -0.3
+  },
+  {
+   "text": "Okay Boly",
+   "tokens": [
+    430,
+    425,
+    418,
+    412,
+    430,
+    426,
+    422
+   ],
+   "threshold": -2.55,
+   "sensitivity_offset": -0.3
+  },
+  {
+   "text": "Hey Boly",
+   "tokens": [
+    421,
+    418,
+    412,
+    430,
+    426,
+    423
+   ],
+   "threshold": -2.55,
+   "sensitivity_offset": 0.3
+  },
+  {
+   "text": "Hey Boly",
+   "tokens": [
+    421,
+    418,
+    412,
+    409,
+    426,
+    423
+   ],
+   "threshold": -2.55,
+   "sensitivity_offset": 0.3
+  },
+  {
+   "text": "Hey Boly",
    "tokens": [
     421,
     411,
-    439,
-    441,
-    406,
     412,
-    423
-   ],
-   "sensitivity_offset": -0.3,
-   "threshold": -2.55
-  },
-  {
-   "text": "Hi Robi",
-   "tokens": [
-    421,
-    418,
-    439,
-    441,
     430,
-    412,
+    426,
     423
    ],
-   "sensitivity_offset": -0.3,
-   "threshold": -2.55
-  },
-  {
-   "text": "Hi Robi",
-   "tokens": [
-    421,
-    418,
-    442,
-    441,
-    430,
-    412,
-    423
-   ],
-   "sensitivity_offset": -0.3,
-   "threshold": -2.55
-  },
-  {
-   "text": "Hi Robi",
-   "tokens": [
-    421,
-    411,
-    433,
-    430,
-    412,
-    423
-   ],
-   "sensitivity_offset": 0,
-   "threshold": -2.55
-  },
-  {
-   "text": "Hi Robi",
-   "tokens": [
-    421,
-    418,
-    433,
-    430,
-    412,
-    423
-   ],
-   "sensitivity_offset": 0,
-   "threshold": -2.55
+   "threshold": -2.55,
+   "sensitivity_offset": 0.3
   },
   {
    "text": "Hey Jarvis",
@@ -84,8 +111,8 @@
     422,
     434
    ],
-   "sensitivity_offset": -0.4,
-   "threshold": -2.65
+   "threshold": -2.65,
+   "sensitivity_offset": -0.4
   },
   {
    "text": "Hey Jarvis",
@@ -98,8 +125,8 @@
     423,
     434
    ],
-   "sensitivity_offset": -0.4,
-   "threshold": -2.55
+   "threshold": -2.55,
+   "sensitivity_offset": -0.4
   },
   {
    "text": "Hey Jarvis",
@@ -113,8 +140,8 @@
     423,
     434
    ],
-   "sensitivity_offset": -0.4,
-   "threshold": -2.65
+   "threshold": -2.65,
+   "sensitivity_offset": -0.4
   }
  ]
 }

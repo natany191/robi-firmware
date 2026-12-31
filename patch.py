@@ -21,12 +21,23 @@ shutil.copy(here / "wake_defaults.json", board)
 
 code = board / "sp-esp32-s3-1.28-box.cc"
 replace_once(code, '#include "power_manager.h"\n',
-             '#include "power_manager.h"\n#include "robi_info.h"\n#include <cstring>\n#include <ctime>\n')
+             '#include "power_manager.h"\n#include "robi_info.h"\n#include "robi_ac_control.h"\n#include "lvgl_theme.h"\n#include "mcp_server.h"\n#include <atomic>\n#include <cstdlib>\n#include <cstring>\n#include <ctime>\n')
 pad = "        lv_obj_set_style_pad_right(status_bar_, LV_HOR_RES * 0.33, 0);\n"
 replace_once(code, pad + "    }\n",
              pad + "        lv_obj_add_flag(battery_label_, LV_OBJ_FLAG_HIDDEN);\n"
-             "        info_.Create(lv_screen_active());\n    }\n"
+             "        info_.Create(lv_screen_active());\n        ac_page_.Create(lv_screen_active(), &font_noto_sans_basic_16_4);\n    }\n"
              + (here / "overrides.inc").read_text(encoding="utf-8"))
+
+# Swipes: up and down change the robot's volume, left opens the air conditioner.
+text = code.read_text(encoding="utf-8")
+start = text.index("    static void touchpad_timer_callback(void* arg) {")
+end = text.index("    void InitializeCst816DTouchPad() {")
+code.write_text(text[:start] + (here / "touch.inc").read_text(encoding="utf-8") + "\n" + text[end:], encoding="utf-8")
+replace_once(code, "        InitializePowerSaveTimer();\n        InitializePowerManager();\n    }\n",
+             "        InitializePowerSaveTimer();\n        InitializePowerManager();\n        InitializeRobiTouch();\n    }\n")
+replace_once(code, "    Display* display_ = nullptr;\n",
+             "    CustomLcdDisplay* display_ = nullptr;\n    RobiAcControl ac_;\n"
+             "    std::atomic<bool> flip_vertical_{false};\n    std::atomic<bool> flip_horizontal_{false};\n")
 
 replace_once(src / "main/CMakeLists.txt", '    set(BOARD_DIR "spotpear/sp-esp32-s3-1.28-box")\n',
              '    set(BOARD_DIR "spotpear/sp-esp32-s3-1.28-box")\n'
@@ -242,6 +253,7 @@ path = board / "config.json"
 config = json.loads(path.read_text(encoding="utf-8"))
 config["builds"][0]["sdkconfig_append"] += [
     "CONFIG_LV_USE_BIDI=y",
+    "CONFIG_LV_USE_ARC=y",
     "CONFIG_FLASH_CUSTOM_ASSETS=y",
     'CONFIG_CUSTOM_ASSETS_FILE="robi_assets.bin"',
 ]

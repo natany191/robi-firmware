@@ -19,6 +19,21 @@
         info_.Update(local, has_battery, level, charging);
     }
 
+    void ShowAc(bool show) {
+        DisplayLockGuard lock(this);
+        auto* theme = static_cast<LvglTheme*>(current_theme_);
+        if (show && theme != nullptr && theme->text_font() != nullptr) {
+            ac_page_.SetFont(theme->text_font()->font());
+        }
+        ac_page_.Show(show);
+    }
+
+    void UpdateAc(const RobiAcState& state) {
+        DisplayLockGuard lock(this);
+        ac_page_.Update(state);
+    }
+
 private:
     static constexpr bool kShowBattery = true;
     RobiInfo info_;
+    RobiAcPage ac_page_;
