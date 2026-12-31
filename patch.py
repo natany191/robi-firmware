@@ -189,6 +189,55 @@ replace_once(tools, """    AddTool("self.audio_speaker.set_volume",
             "Set the volume of the robot's own speaker, only when the user asks the robot itself to "
             "speak louder or quieter. Never use it for the TV, music or a show. If""")
 
+# Run the trained Jarvis model next to XiaozhiWake: either one wakes the robot.
+replace_once(src / "scripts/build_default_assets.py", """    previous_models = index.pop("srmodels", None)
+""", """    previous_models = None  # robi_assets.bin already holds the Jarvis model
+""")
+replace_once(src / "scripts/build_default_assets.py", """    files.pop("srmodels.bin", None)
+    index.pop("multinet_model", None)
+""", """    index.pop("multinet_model", None)
+""")
+afe = src / "main/audio/engines/afe_audio_engine.cc"
+replace_once(afe, "    afe_config->wakenet_init = wake_detector_ == WakeDetector::kEspWakeNet;\n",
+             "    const bool use_wakenet = wake_detector_ == WakeDetector::kEspWakeNet ||\n"
+             "                             (wake_detector_ == WakeDetector::kXiaozhiWake && wakenet_model_name != nullptr);\n"
+             "    afe_config->wakenet_init = use_wakenet;\n")
+replace_once(afe, "    if (wake_detector_ == WakeDetector::kEspWakeNet && models_ != nullptr) {\n",
+             "    if (use_wakenet && models_ != nullptr) {\n")
+replace_once(afe, """    if (wake_detector_ == WakeDetector::kEspWakeNet) {
+        afe_iface_->disable_wakenet(afe_data_);
+    }
+    afe_iface_->print_pipeline""", """    if (use_wakenet) {
+        // A little more sensitive than the model's default of 0.63.
+        const int applied = afe_iface_->set_wakenet_threshold(afe_data_, 1, 0.55f);
+        ESP_LOGI(TAG, "WakeNet %s next to the main detector, threshold set: %d", wakenet_model_name, applied);
+        afe_iface_->disable_wakenet(afe_data_);
+    }
+    afe_iface_->print_pipeline""")
+replace_once(afe, """    if (wake_detector_ == WakeDetector::kEspWakeNet) {
+        if (bits & kWakeWordEnabled) {""", """    if (wake_detector_ == WakeDetector::kEspWakeNet ||
+        (wake_detector_ == WakeDetector::kXiaozhiWake && !wake_words_.empty())) {
+        if (bits & kWakeWordEnabled) {""")
+replace_once(afe, """        xiaozhi_wake_->FeedMono(result->data, result->data_size / sizeof(int16_t));
+        return;
+    }
+""", """        xiaozhi_wake_->FeedMono(result->data, result->data_size / sizeof(int16_t));
+        if (result->wakeup_state != WAKENET_DETECTED || wake_words_.empty() ||
+            (xEventGroupGetBits(event_group_) & kWakeWordEnabled) == 0) {
+            return;
+        }
+        ESP_LOGI(TAG, "Detected by WakeNet: %s", wake_words_[0].c_str());
+        xiaozhi_wake_->Stop();
+        last_detected_wake_word_ = wake_words_[0];
+        xEventGroupClearBits(event_group_, kWakeWordEnabled);
+        UpdateActiveState();
+        if (wake_word_detected_callback_) {
+            wake_word_detected_callback_(last_detected_wake_word_);
+        }
+        return;
+    }
+""")
+
 path = board / "config.json"
 config = json.loads(path.read_text(encoding="utf-8"))
 config["builds"][0]["sdkconfig_append"] += [
