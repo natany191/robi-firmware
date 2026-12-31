@@ -1,0 +1,15 @@
+{
+  "language_mode": "en",
+  "sensitivity_offset": 0,
+  "enable_fuzzy": true,
+  "keywords": [
+    {
+      "text": "Hi Robi",
+      "pronunciation": "HH AY R OW B IY"
+    },
+    {
+      "text": "Hi Robi",
+      "pronunciation": "HH AY R UW B IY"
+    }
+  ]
+}

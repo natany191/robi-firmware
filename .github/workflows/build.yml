@@ -1,0 +1,54 @@
+name: Build Robi firmware
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: robi
+      - uses: actions/checkout@v7
+        with:
+          repository: 78/xiaozhi-esp32
+          ref: v2.8.1
+          path: firmware
+      - name: Build
+        shell: bash
+        run: |
+          python3 robi/patch.py firmware
+          source "$IDF_PATH/export.sh"
+          cd firmware
+          python scripts/build.py spotpear/sp-esp32-s3-1.28-box --name sp-esp32-s3-1.28-box --language he-IL --wake-word xzwake_small
+          mkdir -p ../out
+          cp build/merged-binary.bin ../out/robi-full.bin
+          cp build/xiaozhi.bin ../out/robi-app.bin
+          cp build/configured_assets.bin ../out/robi-assets.bin
+          ls -l ../out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: robi-firmware
+          path: out
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: robi-firmware
+          path: out
+      - name: Publish the firmware files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "build-${{ github.run_number }}" out/*.bin --target "$GITHUB_SHA" --title "Robi build ${{ github.run_number }}" --notes "Based on xiaozhi-esp32 v2.8.1"
