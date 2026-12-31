@@ -131,6 +131,64 @@ replace_once(mqtt, """            if (sequence != remote_sequence_ + 1) {
             }
 """)
 
+# Let the assistant end the conversation once the user needs nothing else.
+app_h = src / "main/application.h"
+app = src / "main/application.cc"
+replace_once(app_h, "    void AbortSpeaking(AbortReason reason);\n",
+             "    void AbortSpeaking(AbortReason reason);\n    void EndConversationAfterReply();\n")
+replace_once(app_h, "    bool aborted_ = false;\n", """    bool aborted_ = false;
+    bool end_requested_ = false;
+    bool end_reply_started_ = false;
+    int64_t end_deadline_us_ = 0;
+    void CheckEndConversation();
+""")
+replace_once(app, "void Application::AbortSpeaking(AbortReason reason) {\n", """void Application::EndConversationAfterReply() {
+    Schedule([this]() {
+        end_requested_ = true;
+        end_reply_started_ = GetDeviceState() == kDeviceStateSpeaking;
+        end_deadline_us_ = esp_timer_get_time() + 8 * 1000000LL;
+    });
+}
+
+// Runs every second in the main task. Lets the goodbye finish, then hangs up.
+void Application::CheckEndConversation() {
+    if (!end_requested_) {
+        return;
+    }
+    const auto state = GetDeviceState();
+    if (state == kDeviceStateSpeaking) {
+        end_reply_started_ = true;
+    } else if (state == kDeviceStateListening) {
+        if (audio_service_.IsPlaybackIdle() &&
+            (end_reply_started_ || esp_timer_get_time() > end_deadline_us_)) {
+            end_requested_ = false;
+            ESP_LOGI(TAG, "Ending the conversation");
+            protocol_->CloseAudioChannel();
+        }
+    } else {
+        end_requested_ = false;
+    }
+}
+
+void Application::AbortSpeaking(AbortReason reason) {
+""")
+replace_once(app, "            display->UpdateStatusBar();\n\n            // Print debug info every 10 seconds\n",
+             "            display->UpdateStatusBar();\n            CheckEndConversation();\n\n            // Print debug info every 10 seconds\n")
+tools = src / "main/mcp_tools.cc"
+replace_once(tools, """    AddTool("self.audio_speaker.set_volume",
+            "Set the volume of the audio speaker. If""", """    AddTool("self.end_conversation",
+            "End the conversation and stop listening until the wake word is said again. Call it as "
+            "soon as the user says that nothing else is needed or says goodbye (for example: לא, "
+            "זהו, לא תודה, ביי), and say only a very short goodbye.",
+            PropertyList(), [](const PropertyList& properties) -> ReturnValue {
+                Application::GetInstance().EndConversationAfterReply();
+                return true;
+            });
+
+    AddTool("self.audio_speaker.set_volume",
+            "Set the volume of the robot's own speaker, only when the user asks the robot itself to "
+            "speak louder or quieter. Never use it for the TV, music or a show. If""")
+
 path = board / "config.json"
 config = json.loads(path.read_text(encoding="utf-8"))
 config["builds"][0]["sdkconfig_append"] += [

@@ -26,7 +26,7 @@ jobs:
           python3 robi/patch.py firmware
           source "$IDF_PATH/export.sh"
           cd firmware
-          python scripts/build.py spotpear/sp-esp32-s3-1.28-box --name sp-esp32-s3-1.28-box --language he-IL --wake-word xzwake_small
+          python scripts/build.py spotpear/sp-esp32-s3-1.28-box --name sp-esp32-s3-1.28-box --language he-IL --wake-word wn9_jarvis_tts
           mkdir -p ../out
           cp build/merged-binary.bin ../out/robi-full.bin
           cp build/xiaozhi.bin ../out/robi-app.bin
