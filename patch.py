@@ -35,6 +35,54 @@ replace_once(src / "main/CMakeLists.txt", '    set(BOARD_DIR "spotpear/sp-esp32-
 # Wake settings saved earlier on the robot would replace the phrase packed here.
 replace_once(src / "main/audio/wake_words/xiaozhi_wake.cc", "    ApplyNvsWakeOverrides(out);\n", "    (void)&ApplyNvsWakeOverrides;\n")
 
+# Collect about 0.4 s of speech before playing, so short network stalls are not heard.
+header = src / "main/audio/audio_service.h"
+replace_once(header, "#define MAX_DECODE_PACKETS_IN_QUEUE (1200 / OPUS_FRAME_DURATION_MS)\n",
+             "#define MAX_DECODE_PACKETS_IN_QUEUE (2400 / OPUS_FRAME_DURATION_MS)\n"
+             "#define PLAYOUT_BUFFER_MS 420\n")
+replace_once(header, "    bool decode_in_flight_ = false;\n", """    bool decode_in_flight_ = false;
+    int64_t playout_hold_until_us_ = 0;
+    // audio_queue_mutex_ must be held.
+    bool PlayoutHeldLocked() const {
+        return esp_timer_get_time() < playout_hold_until_us_;
+    }
+""")
+service = src / "main/audio/audio_service.cc"
+replace_once(service, """        audio_queue_cv_.wait(lock, [this]() {
+            return service_stopped_.load() || !audio_encode_queue_.empty() ||
+                   (!audio_decode_queue_.empty() &&
+                    audio_playback_queue_.size() < MAX_PLAYBACK_TASKS_IN_QUEUE);
+        });
+""", """        auto has_work = [this]() {
+            return service_stopped_.load() || !audio_encode_queue_.empty() ||
+                   (!audio_decode_queue_.empty() && !PlayoutHeldLocked() &&
+                    audio_playback_queue_.size() < MAX_PLAYBACK_TASKS_IN_QUEUE);
+        };
+        while (!has_work()) {
+            if (!audio_decode_queue_.empty() && PlayoutHeldLocked()) {
+                audio_queue_cv_.wait_for(lock, std::chrono::milliseconds(20));
+            } else {
+                audio_queue_cv_.wait(lock);
+            }
+        }
+""")
+replace_once(service, """        if (!audio_decode_queue_.empty() &&
+            audio_playback_queue_.size() < MAX_PLAYBACK_TASKS_IN_QUEUE) {
+""", """        if (!audio_decode_queue_.empty() && !PlayoutHeldLocked() &&
+            audio_playback_queue_.size() < MAX_PLAYBACK_TASKS_IN_QUEUE) {
+""")
+replace_once(service, """    playback_drained_notified_ = false;
+    audio_decode_queue_.push_back(std::move(packet));
+""", """    playback_drained_notified_ = false;
+    if (audio_decode_queue_.empty() && audio_playback_queue_.empty() && !decode_in_flight_) {
+        playout_hold_until_us_ = esp_timer_get_time() + PLAYOUT_BUFFER_MS * 1000;
+    }
+    audio_decode_queue_.push_back(std::move(packet));
+    if (audio_decode_queue_.size() >= PLAYOUT_BUFFER_MS / OPUS_FRAME_DURATION_MS) {
+        playout_hold_until_us_ = 0;
+    }
+""")
+
 path = board / "config.json"
 config = json.loads(path.read_text(encoding="utf-8"))
 config["builds"][0]["sdkconfig_append"] += [
