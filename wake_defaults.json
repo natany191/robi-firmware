@@ -1,15 +1,43 @@
 {
   "language_mode": "en",
-  "sensitivity_offset": 0,
+  "sensitivity_offset": -0.1,
+  "min_pcm_peak": 100,
   "enable_fuzzy": true,
   "keywords": [
     {
       "text": "Hi Robi",
-      "pronunciation": "HH AY R OW B IY"
-    },
-    {
-      "text": "Hi Robi",
-      "pronunciation": "HH AY R UW B IY"
+      "tokens": [
+        421,
+        411,
+        433,
+        430,
+        412,
+        423
+      ],
+      "alt_tokens": [
+        [],
+        [
+          418,
+          407
+        ],
+        [
+          441,
+          420,
+          421
+        ],
+        [
+          409,
+          439,
+          438
+        ],
+        [
+          440,
+          432
+        ],
+        [
+          422
+        ]
+      ]
     }
   ]
 }

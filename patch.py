@@ -32,6 +32,9 @@ replace_once(src / "main/CMakeLists.txt", '    set(BOARD_DIR "spotpear/sp-esp32-
              '    set(BOARD_DIR "spotpear/sp-esp32-s3-1.28-box")\n'
              '    set(XIAOZHI_WAKE_DEFAULTS_FILE "${CMAKE_CURRENT_SOURCE_DIR}/boards/${BOARD_DIR}/wake_defaults.json")\n')
 
+# Wake settings saved earlier on the robot would replace the phrase packed here.
+replace_once(src / "main/audio/wake_words/xiaozhi_wake.cc", "    ApplyNvsWakeOverrides(out);\n", "    (void)&ApplyNvsWakeOverrides;\n")
+
 path = board / "config.json"
 config = json.loads(path.read_text(encoding="utf-8"))
 config["builds"][0]["sdkconfig_append"] += [
