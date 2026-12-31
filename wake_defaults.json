@@ -1,43 +1,112 @@
 {
-  "language_mode": "en",
-  "sensitivity_offset": -0.1,
-  "min_pcm_peak": 100,
-  "enable_fuzzy": true,
-  "keywords": [
-    {
-      "text": "Hi Robi",
-      "tokens": [
-        421,
-        411,
-        433,
-        430,
-        412,
-        423
-      ],
-      "alt_tokens": [
-        [],
-        [
-          418,
-          407
-        ],
-        [
-          441,
-          420,
-          421
-        ],
-        [
-          409,
-          439,
-          438
-        ],
-        [
-          440,
-          432
-        ],
-        [
-          422
-        ]
-      ]
-    }
-  ]
+ "language_mode": "en",
+ "sensitivity_offset": 0,
+ "min_pcm_peak": 100,
+ "enable_fuzzy": true,
+ "keywords": [
+  {
+   "text": "Hi Robi",
+   "tokens": [
+    421,
+    411,
+    439,
+    441,
+    406,
+    412,
+    423
+   ],
+   "sensitivity_offset": -0.3
+  },
+  {
+   "text": "Hi Robi",
+   "tokens": [
+    421,
+    418,
+    439,
+    441,
+    430,
+    412,
+    423
+   ],
+   "sensitivity_offset": -0.3
+  },
+  {
+   "text": "Hi Robi",
+   "tokens": [
+    421,
+    418,
+    442,
+    441,
+    430,
+    412,
+    423
+   ],
+   "sensitivity_offset": -0.3
+  },
+  {
+   "text": "Hi Robi",
+   "tokens": [
+    421,
+    411,
+    433,
+    430,
+    412,
+    423
+   ],
+   "sensitivity_offset": 0
+  },
+  {
+   "text": "Hi Robi",
+   "tokens": [
+    421,
+    418,
+    433,
+    430,
+    412,
+    423
+   ],
+   "sensitivity_offset": 0
+  },
+  {
+   "text": "Hey Jarvis",
+   "tokens": [
+    421,
+    418,
+    424,
+    406,
+    433,
+    440,
+    422,
+    434
+   ],
+   "sensitivity_offset": -0.4
+  },
+  {
+   "text": "Hey Jarvis",
+   "tokens": [
+    421,
+    418,
+    424,
+    406,
+    440,
+    423,
+    434
+   ],
+   "sensitivity_offset": -0.4
+  },
+  {
+   "text": "Hey Jarvis",
+   "tokens": [
+    421,
+    411,
+    424,
+    406,
+    421,
+    440,
+    423,
+    434
+   ],
+   "sensitivity_offset": -0.4
+  }
+ ]
 }
