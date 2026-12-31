@@ -83,6 +83,54 @@ replace_once(service, """    playback_drained_notified_ = false;
     }
 """)
 
+# UDP audio often arrives with neighbours swapped. Wait for up to three packets
+# instead of discarding the late one, which is heard as a cut in the speech.
+mqtt = src / "main/protocols/mqtt_protocol.cc"
+replace_once(mqtt, "    udp->OnMessage([this, generation, probe](const std::string& data) {\n",
+             "    auto early = std::make_shared<std::map<uint32_t, std::unique_ptr<AudioStreamPacket>>>();\n"
+             "    udp->OnMessage([this, generation, probe, early](const std::string& data) {\n")
+replace_once(mqtt, """            remote_sequence_ = sequence;
+        }
+        last_incoming_time_ = std::chrono::steady_clock::now();
+        if (on_incoming_audio_ != nullptr) {
+            on_incoming_audio_(std::move(packet));
+        }
+""", """            early->insert_or_assign(sequence, std::move(packet));
+        }
+        last_incoming_time_ = std::chrono::steady_clock::now();
+        // Only the UDP receive task uses this map, and each channel has its own.
+        constexpr size_t kMaxEarlyPackets = 3;
+        while (!early->empty()) {
+            auto next = early->begin();
+            {
+                std::lock_guard<std::mutex> lock(channel_mutex_);
+                if (generation != channel_generation_) {
+                    return;
+                }
+                if (next->first != remote_sequence_ + 1) {
+                    if (early->size() <= kMaxEarlyPackets) {
+                        break;
+                    }
+                    ESP_LOGW(TAG, "Audio packet lost before sequence %lu", next->first);
+                }
+                remote_sequence_ = next->first;
+            }
+            auto ready = std::move(next->second);
+            early->erase(next);
+            if (on_incoming_audio_ != nullptr) {
+                on_incoming_audio_(std::move(ready));
+            }
+        }
+""")
+replace_once(mqtt, """            if (sequence != remote_sequence_ + 1) {
+                ESP_LOGW(TAG, "Received audio packet with wrong sequence: %lu, expected: %lu",
+                         sequence, remote_sequence_ + 1);
+            }
+""", """            if (sequence != remote_sequence_ + 1) {
+                ESP_LOGD(TAG, "Audio packet %lu arrived early", sequence);
+            }
+""")
+
 path = board / "config.json"
 config = json.loads(path.read_text(encoding="utf-8"))
 config["builds"][0]["sdkconfig_append"] += [
